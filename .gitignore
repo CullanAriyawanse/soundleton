@@ -1,0 +1,60 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+dist/
+build/
+*.egg-info/
+.eggs/
+*.egg
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+htmlcov/
+.coverage
+*.log
+
+# Environment variables — never commit secrets
+.env
+.env.*
+!.env.example
+
+# CLAP model checkpoints — large binary files, download separately
+*.pt
+*.pth
+*.bin
+models/
+
+# C# / .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+*.userprefs
+*.pidb
+TestResults/
+packages/
+*.nupkg
+
+# Docker
+.docker/
+
+# Kubernetes secrets (generated)
+infra/k8s/**/*-secret.yaml
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo

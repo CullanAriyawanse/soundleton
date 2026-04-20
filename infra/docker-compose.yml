@@ -1,0 +1,135 @@
+version: "3.9"
+
+# --- Core infrastructure services ---
+# These run permanently. sample-api and knowledge-api depend on them.
+
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.9.2
+    ports:
+      - "6333:6333"   # REST API (also hosts the Qdrant web dashboard)
+      - "6334:6334"   # gRPC (used by the Python qdrant-client for faster bulk ops)
+    volumes:
+      - qdrant_storage:/qdrant/storage
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/localhost/6333'"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_models:/root/.ollama
+    restart: unless-stopped
+    # Ollama doesn't have a lightweight healthcheck; sample the API instead
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/localhost/11434'"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+  # --- API services ---
+
+  sample-api:
+    build:
+      context: ..
+      dockerfile: services/sample-api/Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      QDRANT_HOST: qdrant
+      QDRANT_PORT: 6333
+      QDRANT_COLLECTION: samples
+      CLAP_MODEL_PATH: /models/music_speech_audioset_epoch_15_esc_89.98.pt
+    volumes:
+      # Mount the CLAP model checkpoint (download separately — see docs/dev-setup.md)
+      - clap_models:/models:ro
+    depends_on:
+      qdrant:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/health')\""]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 60s   # CLAP model takes ~30s to load
+
+  knowledge-api:
+    build:
+      context: ..
+      dockerfile: services/knowledge-api/Dockerfile
+    ports:
+      - "8001:8001"
+    environment:
+      QDRANT_HOST: qdrant
+      QDRANT_PORT: 6333
+      KNOWLEDGE_COLLECTION: knowledge
+      LLM_PROVIDER: ollama          # Change to 'openai' or 'anthropic' if desired
+      OLLAMA_HOST: ollama
+      OLLAMA_PORT: 11434
+      OLLAMA_MODEL: llama3.2:3b
+      HF_TOKEN: ${HF_TOKEN:-}
+      # Uncomment and set these if using a cloud LLM provider:
+      # OPENAI_API_KEY: ""
+      # ANTHROPIC_API_KEY: ""
+    depends_on:
+      qdrant:
+        condition: service_healthy
+      ollama:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://localhost:8001/health')\""]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 90s   # HuggingFace embedding model takes time to download on first run
+
+  # --- Batch jobs (run on demand, not permanently) ---
+
+  sample-indexer:
+    build:
+      context: ..
+      dockerfile: services/sample-indexer/Dockerfile
+    environment:
+      QDRANT_HOST: qdrant
+      QDRANT_PORT: 6333
+      QDRANT_COLLECTION: samples
+      CLAP_MODEL_PATH: /models/music_speech_audioset_epoch_15_esc_89.98.pt
+      EMBED_BATCH_SIZE: 32
+      # These paths are the container-side mount targets defined in volumes below
+      ABLETON_FACTORY_PATH: /mnt/ableton/Factory Packs
+      ABLETON_USER_PATH: /mnt/ableton-user/User Library/Samples
+      PLUGIN_OSTIRUS_PATH: /mnt/plugin-renders/OsTIrus
+      PLUGIN_OSIRUS_PATH: /mnt/plugin-renders/Osirus
+    volumes:
+      - clap_models:/models:ro
+      # Windows host paths mounted into the container
+      # Docker Desktop with WSL2 automatically handles the D:/ -> /mnt/d/ translation
+      - type: bind
+        source: D:/Ableton
+        target: /mnt/ableton
+      - type: bind
+        source: C:/Users/Cullan/Documents/Ableton
+        target: /mnt/ableton-user
+      - type: bind
+        source: D:/soundleton-renders
+        target: /mnt/plugin-renders
+    depends_on:
+      qdrant:
+        condition: service_healthy
+    # 'profiles' means this service only starts when explicitly requested:
+    #   docker compose --profile indexer run --rm sample-indexer
+    profiles: ["indexer"]
+    restart: "no"
+
+volumes:
+  qdrant_storage:   # Persists the vector index between restarts
+  ollama_models:    # Persists downloaded LLM weights (llama3.2:3b is ~2 GB)
+  clap_models:      # Mount point for the CLAP checkpoint file

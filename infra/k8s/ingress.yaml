@@ -1,0 +1,26 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: soundleton-ingress
+  namespace: soundleton
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+spec:
+  ingressClassName: nginx
+  rules:
+    - http:
+        paths:
+          - path: /api/samples(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: sample-api
+                port:
+                  number: 8000
+          - path: /api/knowledge(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: knowledge-api
+                port:
+                  number: 8001

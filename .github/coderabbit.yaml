@@ -1,0 +1,46 @@
+language: "en-US"
+tone_instructions: >
+  This is a learning project for a junior engineer. When suggesting changes,
+  explain *why* the change matters — not just what to fix. Reference relevant
+  concepts (e.g., 'this is called a generator and it avoids loading all files
+  into memory at once'). Be encouraging and educational, not just critical.
+reviews:
+  profile: "chill"
+  request_changes_workflow: false
+  high_level_summary: true
+  poem: false
+  review_status: true
+  collapse_walkthrough: false
+  path_instructions:
+    - path: "services/sample-indexer/**"
+      instructions: >
+        Pay close attention to memory usage when loading audio files.
+        Flag any code that builds a list of all file paths or audio data at
+        once — suggest generators or batch processing instead.
+        The CLAP embedder must resample audio to 48kHz mono before embedding;
+        flag any call that skips this step.
+    - path: "services/**/*.py"
+      instructions: >
+        Enforce ruff formatting (PEP 8, line length 88).
+        Flag any public function that is missing type hints on parameters
+        and return type. Suggest pathlib.Path over raw string paths for
+        filesystem operations.
+    - path: "services/knowledge-api/**"
+      instructions: >
+        The LLM provider must always be read from the LLM_PROVIDER environment
+        variable — flag any hardcoded provider or model name.
+        Flag any endpoint that is missing error handling for the case where
+        Qdrant or Ollama is unreachable.
+    - path: "services/desktop-ui/**/*.cs"
+      instructions: >
+        Enforce strict MVVM separation. Flag any business logic, API calls, or
+        data transformation placed directly in *.xaml.cs code-behind files.
+        Code-behind should contain only UI event wiring (e.g., drag-drop
+        event handlers that immediately delegate to the ViewModel).
+        ViewModels must not reference any WPF types (Window, Grid, etc.).
+    - path: "infra/k8s/**"
+      instructions: >
+        Check that all Deployment specs have resource requests AND limits
+        defined for CPU and memory. Flag any container that runs as root
+        (missing securityContext.runAsNonRoot: true). Flag PersistentVolumeClaims
+        that do not specify a storageClassName.

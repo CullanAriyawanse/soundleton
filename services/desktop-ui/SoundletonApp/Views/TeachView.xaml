@@ -1,0 +1,73 @@
+<UserControl x:Class="SoundletonApp.Views.TeachView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="{StaticResource BackgroundBrush}">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Explanation -->
+        <Border Grid.Row="0"
+                Background="{StaticResource SurfaceBrush}"
+                CornerRadius="8"
+                Padding="12"
+                Margin="0,0,0,12">
+            <StackPanel>
+                <TextBlock Text="Teach the system"
+                           Foreground="{StaticResource TextPrimaryBrush}"
+                           FontSize="16"
+                           FontWeight="Bold"
+                           Margin="0,0,0,6"/>
+                <TextBlock Foreground="{StaticResource TextSecondaryBrush}"
+                           FontSize="13"
+                           TextWrapping="Wrap">
+                    Type a fact about Ableton effects. The system will remember it and use it
+                    when answering future questions.
+                </TextBlock>
+                <TextBlock Foreground="{StaticResource TextSecondaryBrush}"
+                           FontSize="12"
+                           Margin="0,8,0,0"
+                           FontStyle="Italic">
+                    Example: "Using EQ Eight and setting the highs and mediums to 0 will significantly dampen the sound."
+                </TextBlock>
+            </StackPanel>
+        </Border>
+
+        <!-- Statement input -->
+        <TextBox Grid.Row="1"
+                 Text="{Binding Statement, UpdateSourceTrigger=PropertyChanged}"
+                 Background="{StaticResource SurfaceBrush}"
+                 Foreground="{StaticResource TextPrimaryBrush}"
+                 BorderBrush="{StaticResource AccentBrush}"
+                 Padding="12"
+                 FontSize="14"
+                 TextWrapping="Wrap"
+                 AcceptsReturn="True"
+                 VerticalScrollBarVisibility="Auto"
+                 MinHeight="120"/>
+
+        <!-- Status -->
+        <TextBlock Grid.Row="2"
+                   Text="{Binding StatusMessage}"
+                   Foreground="{StaticResource TextSecondaryBrush}"
+                   FontSize="12"
+                   TextWrapping="Wrap"
+                   Margin="0,8,0,8"/>
+
+        <!-- Teach button -->
+        <Button Grid.Row="3"
+                Content="Teach"
+                Command="{Binding TeachCommand}"
+                Background="{StaticResource HighlightBrush}"
+                Foreground="White"
+                BorderThickness="0"
+                Padding="24,10"
+                FontSize="15"
+                HorizontalAlignment="Right"
+                Cursor="Hand"/>
+    </Grid>
+</UserControl>

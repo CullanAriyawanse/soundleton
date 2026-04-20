@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//c/ProgramData/**)",
+      "Read(//c/Users/Cullan/Documents/Ableton/**)",
+      "Read(//c/Users/Cullan/Music/**)",
+      "Read(//c/ProgramFiles/**)",
+      "Read(//c/Program Files/Ableton/**)",
+      "Read(//c/Program Files/**)",
+      "Read(//c/Program Files/Common Files/VST3/**)",
+      "Bash(find:*)",
+      "Bash(python:*)",
+      "Bash(pip install:*)",
+      "Bash(echo \"Exit: $?\")",
+      "Bash(docker exec *)",
+      "Bash(docker compose *)",
+      "Bash(MSYS_NO_PATHCONV=1 docker exec infra-sample-api-1 *)",
+      "Bash(curl *)",
+      "Bash(python3 *)"
+    ]
+  }
+}

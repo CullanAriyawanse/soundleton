@@ -1,0 +1,64 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: sample-indexer-initial
+  namespace: soundleton
+spec:
+  # The job runs once and exits. Re-run by deleting this job and re-applying.
+  backoffLimit: 2
+  template:
+    spec:
+      restartPolicy: OnFailure
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+      containers:
+        - name: sample-indexer
+          image: soundleton/sample-indexer:latest
+          imagePullPolicy: Never
+          command: ["python", "-m", "sample_indexer", "index"]
+          env:
+            - name: QDRANT_HOST
+              value: qdrant
+            - name: QDRANT_PORT
+              value: "6333"
+            - name: QDRANT_COLLECTION
+              value: samples
+            - name: CLAP_MODEL_PATH
+              value: /models/music_speech_audioset_epoch_15_esc_89.98.pt
+            - name: EMBED_BATCH_SIZE
+              value: "32"
+            - name: ABLETON_FACTORY_PATH
+              value: /mnt/ableton/Factory Packs
+            - name: ABLETON_USER_PATH
+              value: /mnt/ableton-user/User Library/Samples
+          resources:
+            requests:
+              cpu: "1"
+              memory: "2Gi"
+            limits:
+              cpu: "4"
+              memory: "8Gi"
+          volumeMounts:
+            - name: clap-model
+              mountPath: /models
+              readOnly: true
+            - name: ableton-factory
+              mountPath: /mnt/ableton
+              readOnly: true
+            - name: ableton-user
+              mountPath: /mnt/ableton-user
+              readOnly: true
+      volumes:
+        - name: clap-model
+          hostPath:
+            path: /mnt/models
+            type: Directory
+        - name: ableton-factory
+          hostPath:
+            path: /mnt/ableton      # Configured at k3d cluster creation time
+            type: Directory
+        - name: ableton-user
+          hostPath:
+            path: /mnt/ableton-user
+            type: Directory

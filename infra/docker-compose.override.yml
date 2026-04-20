@@ -1,0 +1,21 @@
+# docker-compose.override.yml — Development overrides
+#
+# This file is automatically merged with docker-compose.yml when you run
+# 'docker compose up' locally. It adds live-reload volume mounts so code
+# changes are reflected without rebuilding the Docker image.
+#
+# In production (or Kubernetes), this file is NOT used.
+
+version: "3.9"
+
+services:
+  sample-api:
+    volumes:
+      - ../services/sample-api/src:/app/services/sample-api/src:ro
+      - ../shared/python/soundleton-core/src:/app/shared/python/soundleton-core/src:ro
+    command: ["uvicorn", "sample_api.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+
+  knowledge-api:
+    volumes:
+      - ../services/knowledge-api/src:/app/services/knowledge-api/src:ro
+    command: ["uvicorn", "knowledge_api.main:app", "--host", "0.0.0.0", "--port", "8001", "--reload"]

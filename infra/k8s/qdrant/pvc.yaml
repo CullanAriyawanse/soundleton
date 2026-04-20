@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: qdrant-storage
+  namespace: soundleton
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-path   # k3d's default storage class
+  resources:
+    requests:
+      storage: 5Gi

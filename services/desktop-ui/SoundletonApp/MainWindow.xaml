@@ -1,0 +1,67 @@
+<Window x:Class="SoundletonApp.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:SoundletonApp.Views"
+        Title="Soundleton — Ableton Assistant"
+        Height="700" Width="900"
+        MinHeight="500" MinWidth="600"
+        Background="{StaticResource BackgroundBrush}"
+        WindowStartupLocation="CenterScreen">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Title bar -->
+        <Border Grid.Row="0"
+                Background="{StaticResource SurfaceBrush}"
+                Padding="16,10">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="soundleton"
+                           Foreground="{StaticResource HighlightBrush}"
+                           FontSize="22"
+                           FontWeight="Bold"/>
+                <TextBlock Text=" · Ableton Live assistant"
+                           Foreground="{StaticResource TextSecondaryBrush}"
+                           FontSize="14"
+                           VerticalAlignment="Bottom"
+                           Margin="4,0,0,2"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Tab control -->
+        <TabControl Grid.Row="1"
+                    Background="{StaticResource BackgroundBrush}"
+                    BorderThickness="0"
+                    x:Name="MainTabControl">
+            <TabControl.Resources>
+                <Style TargetType="TabItem">
+                    <Setter Property="Background" Value="{StaticResource SurfaceBrush}"/>
+                    <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
+                    <Setter Property="Padding" Value="16,8"/>
+                    <Setter Property="FontSize" Value="13"/>
+                    <Style.Triggers>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+                            <Setter Property="Background" Value="{StaticResource BackgroundBrush}"/>
+                        </Trigger>
+                    </Style.Triggers>
+                </Style>
+            </TabControl.Resources>
+
+            <TabItem Header="Sample Search">
+                <views:SampleSearchView x:Name="SampleSearchView"/>
+            </TabItem>
+
+            <TabItem Header="Q&amp;A">
+                <views:KnowledgeView x:Name="KnowledgeView"/>
+            </TabItem>
+
+            <TabItem Header="Teach">
+                <views:TeachView x:Name="TeachView"/>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</Window>

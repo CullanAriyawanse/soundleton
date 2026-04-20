@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: knowledge-api
+  namespace: soundleton
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: knowledge-api
+  template:
+    metadata:
+      labels:
+        app: knowledge-api
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+      containers:
+        - name: knowledge-api
+          image: soundleton/knowledge-api:latest
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8001
+          env:
+            - name: QDRANT_HOST
+              value: qdrant
+            - name: QDRANT_PORT
+              value: "6333"
+            - name: KNOWLEDGE_COLLECTION
+              value: knowledge
+            - name: LLM_PROVIDER
+              value: ollama
+            - name: OLLAMA_HOST
+              value: ollama
+            - name: OLLAMA_PORT
+              value: "11434"
+            - name: OLLAMA_MODEL
+              value: llama3.2:3b
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "1"
+              memory: "2Gi"
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8001
+            initialDelaySeconds: 90
+            periodSeconds: 10

@@ -1,0 +1,14 @@
+<Application x:Class="SoundletonApp.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Application.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
+        <!-- Global colour palette -->
+        <SolidColorBrush x:Key="BackgroundBrush" Color="#1A1A2E"/>
+        <SolidColorBrush x:Key="SurfaceBrush" Color="#16213E"/>
+        <SolidColorBrush x:Key="AccentBrush" Color="#0F3460"/>
+        <SolidColorBrush x:Key="HighlightBrush" Color="#E94560"/>
+        <SolidColorBrush x:Key="TextPrimaryBrush" Color="#EAEAEA"/>
+        <SolidColorBrush x:Key="TextSecondaryBrush" Color="#888888"/>
+    </Application.Resources>
+</Application>

@@ -1,0 +1,26 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "scraper"
+version = "0.1.0"
+description = "Future Splice.com sample scraper (stub — not yet implemented)"
+requires-python = ">=3.11"
+dependencies = [
+    "playwright>=1.44.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/scraper"]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.23.0",
+    "ruff>=0.4.0",
+]
+
+[tool.ruff]
+line-length = 88
+target-version = "py311"
